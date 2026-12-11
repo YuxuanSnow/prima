@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PRIMA reconstructs an editable 3D scene with separate objects and articulated people from a single photograph, and keeps the interactions between them plausible from every viewpoint.">
+  <meta name="keywords" content="PRIMA, human-scene interaction, human-object interaction, single-image 3D reconstruction, multi-modal agents, interaction scene graph">
+  <meta name="author" content="Yuxuan Xue, Pradyumna YM, Margaret Kostyrko, Shaofeng Yin, Kai Xu, Gerard Pons-Moll, Haiwen Feng">
+  <meta name="theme-color" content="#ffffff">
+  <title>PRIMA: Plausible Human–Object–Scene Reconstruction with Interaction-Guided Multi-modal Agents</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e0f'/%3E%3Crect x='6' y='7' width='20' height='18' rx='2.5' fill='%23263133'/%3E%3Crect x='15' y='4' width='2' height='24' rx='1' fill='%235fc4b8'/%3E%3C/svg%3E">
+  <link rel="preload" href="./static/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./static/css/site.css">
+  <script defer src="./static/js/site.js"></script>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">PRIMA</a>
+    <nav aria-label="Sections">
+      <a href="#scan">Compare</a>
+      <a href="#reconstruct">Reconstruct</a>
+      <a href="#edit">Edit</a>
+      <a href="#animate">Animate</a>
+      <a href="#print">Print</a>
+      <a href="#method" class="keep">Method</a>
+      <a href="#results" class="keep">Results</a>
+    </nav>
+  </div>
+</div>
+
+<main id="top">
+
+  <header class="hero wrap">
+    <h1>PRIMA</h1>
+    <p class="paper-title">Plausible <span class="nb">Human–Object–Scene</span> Reconstruction<br class="wide-only"> with <span class="nb">Interaction-Guided</span> <span class="nb">Multi-modal</span> Agents</p>
+    <p class="authors">
+      <span><a href="https://yuxuan-xue.com/">Yuxuan Xue</a><sup>1,*</sup></span>
+      <span><a href="https://pradyumnaym.github.io/">Pradyumna YM</a><sup>2,*</sup></span>
+      <span><a href="https://yuxuan-xue.com/">Margaret Kostyrko</a><sup>1</sup></span>
+      <span><a href="https://fugtemypt123.github.io/">Shaofeng Yin</a><sup>1</sup></span>
+      <span><a href="https://kai422.github.io/">Kai Xu</a><sup>1</sup></span>
+      <span><a href="https://virtualhumans.mpi-inf.mpg.de/people/pons-moll.html">Gerard Pons-Moll</a><sup>2,3</sup></span>
+      <span><a href="https://havenfeng.github.io/">Haiwen Feng</a><sup>1,4</sup></span>
+    </p>
+    <p class="affiliations">
+      <span><sup>1</sup>Impossible Inc.</span>
+      <span><sup>2</sup>University of Tübingen, Tübingen AI Center</span>
+      <span><sup>3</sup>Max Planck Institute for Informatics, Saarland Informatics Campus</span>
+      <span><sup>4</sup>University of California, Berkeley</span>
+    </p>
+    <p class="equal"><sup>*</sup>Equal contribution</p>
+    <nav class="links" aria-label="Paper links">
+      <a class="button" href="https://arxiv.org/pdf/2612.17240">PDF</a>
+      <a class="button" href="https://arxiv.org/abs/2612.17240">arXiv</a>
+      <a class="button" href="https://github.com/YuxuanSnow/prima">Code <small>soon</small></a>
+      <a class="button" href="#bibtex">BibTeX</a>
+    </nav>
+  </header>
+
+  <section class="film wrap" id="video">
+    <div class="frame">
+      <video controls autoplay muted loop playsinline preload="metadata" poster="./static/images/poster_prima_video.jpg">
+        <source src="./static/videos/prima_video.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="lead">
+      PRIMA turns a single photograph into an editable 3D scene that respects its interactions.
+      <span>People, objects and scene are reconstructed together, their contacts hold from every viewpoint, and the result can be relit, edited, animated and 3D printed.</span>
+    </p>
+    <div class="pillars arrive">
+      <div><p class="kicker">Holistic</p><p>People, objects and scene are reconstructed together, as separate parts of one scene.</p></div>
+      <div><p class="kicker">Verified in 3D</p><p>Every interaction in the photograph is stated as a contact and checked from new viewpoints.</p></div>
+      <div><p class="kicker">Editable</p><p>Relight the scene, replace its objects, bring in furniture or people from another photograph.</p></div>
+      <div><p class="kicker">Animatable</p><p>Each person is registered to a body model and takes motion from physics-based simulation.</p></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="scan">
+    <div class="section-head arrive">
+      <p class="kicker">Same camera</p>
+      <h2><span class="nb">One photograph in.</span> <span class="nb">A 3D scene out.</span></h2>
+      <p class="sub">Drag the line. Left of it is the photograph; right of it is the reconstruction, rendered through the photograph's own camera.</p>
+    </div>
+    <div class="scan arrive">
+      <div class="scan-stage" style="--ratio: 1">
+        <img class="scan-render" src="./static/scan/cowboy_render.jpg" alt="Reconstruction from the same camera: Cowboy on a pickup truck">
+        <img class="scan-photo" src="./static/scan/cowboy_photo.jpg" alt="Photograph: Cowboy on a pickup truck">
+        <input class="scan-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Position of the line between photograph and reconstruction">
+        <div class="scan-line"><span class="scan-grip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5 3 10l4 5M13 5l4 5-4 5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <span class="scan-tag is-left">Photograph</span>
+        <span class="scan-tag is-right">3D reconstruction</span>
+      </div>
+      <p class="scan-credit"></p>
+      <div class="scan-picker" role="tablist" aria-label="Photograph to compare">
+        <button type="button" role="tab" aria-selected="true" data-scene="cowboy" data-ratio="1" data-label="Cowboy on a pickup truck" data-credit="" title="Cowboy on a pickup truck"><img src="./static/scan/cowboy_thumb.jpg" alt="Cowboy on a pickup truck" loading="lazy"></button>
+        <button type="button" role="tab" aria-selected="false" data-scene="biker" data-ratio="0.7139" data-label="Mountain biker in the air" data-credit="" title="Mountain biker in the air"><img src="./static/scan/biker_thumb.jpg" alt="Mountain biker in the air" loading="lazy"></button>
+        <button type="button" role="tab" aria-selected="false" data-scene="vr" data-ratio="1.7759" data-label="Two people with VR headsets" data-credit="" title="Two people with VR headsets"><img src="./static/scan/vr_thumb.jpg" alt="Two people with VR headsets" loading="lazy"></button>
+        <button type="button" role="tab" aria-selected="false" data-scene="ikea" data-ratio="1.362" data-label="Man pulling out a sofa bed" data-credit="" title="Man pulling out a sofa bed"><img src="./static/scan/ikea_thumb.jpg" alt="Man pulling out a sofa bed" loading="lazy"></button>
+        <button type="button" role="tab" aria-selected="false" data-scene="fallout" data-ratio="2.4" data-label="Fallout" data-credit="Still from Fallout (2024)" title="Fallout"><img src="./static/scan/fallout_thumb.jpg" alt="Fallout" loading="lazy"></button>
+        <button type="button" role="tab" aria-selected="false" data-scene="honeycomb" data-ratio="1.7778" data-label="Squid Game" data-credit="Still from Squid Game (2021)" title="Squid Game"><img src="./static/scan/honeycomb_thumb.jpg" alt="Squid Game" loading="lazy"></button>
+        <button type="button" role="tab" aria-selected="false" data-scene="tedlasso" data-ratio="1.5" data-label="Ted Lasso" data-credit="Still from Ted Lasso (2020)" title="Ted Lasso"><img src="./static/scan/tedlasso_thumb.jpg" alt="Ted Lasso" loading="lazy"></button>
+        <button type="button" role="tab" aria-selected="false" data-scene="queensgambit" data-ratio="1.7778" data-label="The Queen&#x27;s Gambit" data-credit="Still from The Queen&#x27;s Gambit (2020)" title="The Queen&#x27;s Gambit"><img src="./static/scan/queensgambit_thumb.jpg" alt="The Queen&#x27;s Gambit" loading="lazy"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="reconstruct">
+    <div class="section-head arrive">
+      <p class="kicker">Holistic</p>
+      <h2>Then the camera leaves the photograph.</h2>
+      <p class="sub">A reconstruction that only agrees with its photograph proves little. Each clip starts at the photograph, which stays in the corner, and moves to views it never showed.</p>
+    </div>
+    <div class="clips">
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_recon_cowboy.jpg">
+          <source src="./static/videos/recon_cowboy.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Both hands on the rope</b><span>The camera goes in on the grip: his left hand around the coil, his right on the short loop.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_recon_biker.jpg">
+          <source src="./static/videos/recon_biker.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Hand on the bar, foot on the pedal</b><span>Contacts the photograph shows are kept when the camera moves to them.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_recon_vr.jpg">
+          <source src="./static/videos/recon_vr.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Two people, two chairs, two headsets</b><span>Each person and each object is its own part of the scene.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_recon_ikea.jpg">
+          <source src="./static/videos/recon_ikea.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Both hands on the sofa bed</b><span>The grip on the pull-out frame holds from the side and from above.</span></figcaption>
+      </figure>
+      <div class="clips-head arrive"><p class="kicker">Film and television</p></div>
+      <figure class="clip arrive is-wide">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_film_fallout.jpg">
+          <source src="./static/videos/film_fallout.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Fallout (2024)</b><span>A look from both sides, then in on the hand with the revolver and back.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_film_honeycomb.jpg">
+          <source src="./static/videos/film_honeycomb.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Squid Game (2021)</b><span>The honeycomb yard.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_film_loki.jpg">
+          <source src="./static/videos/film_loki.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Loki (2021)</b><span>Two chairs, one table, a ceiling of lamps.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_film_tedlasso.jpg">
+          <source src="./static/videos/film_tedlasso.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Ted Lasso (2020)</b><span>Seated, facing each other across the office.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_film_emily.jpg">
+          <source src="./static/videos/film_emily.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Emily in Paris (2020)</b><span>Five people around one table.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_film_harrypotter.jpg">
+          <source src="./static/videos/film_harrypotter.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Harry Potter 20th Anniversary: Return to Hogwarts (2022)</b><span>Three armchairs in the common room.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_film_queensgambit.jpg">
+          <source src="./static/videos/film_queensgambit.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>The Queen&#x27;s Gambit (2020)</b><span>Down to the pieces on the board.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section wrap" id="edit">
+    <div class="section-head arrive">
+      <p class="kicker">Editable</p>
+      <h2>Change what the photograph fixed.</h2>
+      <p class="sub">The result is a scene with separate objects, lights, materials and re-posable people, so it can be changed after reconstruction. Every clip shows the scene as reconstructed first, then the change.</p>
+    </div>
+    <div class="clips">
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_edit_cowboy.jpg">
+          <source src="./static/videos/edit_cowboy.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>From noon to night</b><span>The sun turns through golden hour and dusk to a moonlit night, and back.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_edit_suits.jpg">
+          <source src="./static/videos/edit_suits.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Indoors too</b><span>The office of Suits (2011), from noon to night.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_edit_window.jpg">
+          <source src="./static/videos/edit_window.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Replace, add, remove</b><span>Daylight, stained glass in the window, curtains with the sun through them, then the room alone.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_edit_flood.jpg">
+          <source src="./static/videos/edit_flood.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Relight the garage, then flood it</b><span>The reconstruction first, then new light, then rising water.</span></figcaption>
+      </figure>
+      <figure class="clip arrive is-third">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_edit_doll.jpg">
+          <source src="./static/videos/edit_doll.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Red light, green light</b><span>The doll of Squid Game (2021) turns away and back.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section wrap" id="animate">
+    <div class="section-head arrive">
+      <p class="kicker">Animatable</p>
+      <h2>Let the people move.</h2>
+      <p class="sub">Every reconstructed person is registered to a parametric body model, so motion from physics-based character simulation drives them directly, with their own clothing and texture, inside their reconstructed scene.</p>
+    </div>
+    <div class="clips">
+      <figure class="clip arrive is-wide">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_move_room.jpg">
+          <source src="./static/videos/move_room.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>One take in a living room</b><span>Relit, redecorated, a sofa from another photograph; then he vacuums, mops, and a humanoid robot joins him.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_move_trio.jpg">
+          <source src="./static/videos/move_trio.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>One simulated motion, three reconstructed people</b><span>People from three photographs cross a plaza reconstructed from a fourth.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_move_studio.jpg">
+          <source src="./static/videos/move_studio.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>People from two photographs, in one room</b><span>The rider of one photograph helps clean the studio of another.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_move_kick.jpg">
+          <source src="./static/videos/move_kick.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Slow the action down</b><span>A spinning kick in slow motion, with the camera moving through it.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <video class="loop" muted loop playsinline preload="none" poster="./static/images/poster_move_dance.jpg">
+          <source src="./static/videos/move_dance.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Lights out, and the guards start to dance</b><span>The guards of Squid Game (2021), relit and animated.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section wrap" id="print">
+    <div class="section-head arrive">
+      <p class="kicker">Printable</p>
+      <h2>Take it off the screen.</h2>
+      <p class="sub">The same reconstructions, 3D printed. The drinks can stands beside them for scale.</p>
+    </div>
+    <div class="clips">
+      <figure class="clip arrive">
+        <img src="./static/images/print_cowboy.jpg" width="1333" height="1000" loading="lazy" alt="A 3D print of the reconstructed cowboy on his pickup truck, beside a drinks can">
+        <figcaption><b>The cowboy and his pickup</b><span>The scene that opens the video, as a print.</span></figcaption>
+      </figure>
+      <figure class="clip arrive">
+        <img src="./static/images/print_group.jpg" width="1153" height="865" loading="lazy" alt="3D prints of several reconstructed scenes on a table, around a drinks can">
+        <figcaption><b>Several reconstructions on one table</b><span>People, furniture and the pickup, printed at two sizes.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="paper" id="method">
+    <div class="wrap">
+
+      <section class="paper-part">
+        <div class="section-head arrive">
+          <p class="kicker">Abstract</p>
+        </div>
+        <div class="abstract arrive">
+          <p>Reconstructing human activity from a single photograph requires understanding of both scene geometry and the interactions between people and their surroundings. Due to monocular ambiguity, a reconstruction can agree with the source image while leaving a person floating above a seat or reaching past an object in depth.</p>
+          <p>We introduce <strong>PRIMA</strong>, a system that reconstructs editable holistic 3D scenes with separate objects and articulated people, organized around an interaction scene graph. A multi-modal agent infers person–object relations, each identifying a target entity and regions of the human body surface. These relations provide a shared specification for geometric optimization, agentic editing, and candidate assessment. A contact solver proposes bounded body updates, while an editing agent addresses unresolved checks by revising people, objects, and scene appearance. Candidate scenes are assessed against fixed criteria using geometric contact measurements and system-rendered multi-view evidence.</p>
+          <p>On PROX and HOI-M3, PRIMA achieves contact F1 scores of 0.44 and 0.66, a relative improvement of 22% and 50% over the strongest baselines. Comparisons from a shared initialization show complementary benefits from relation-driven contact optimization and agentic refinement. The resulting scenes support reposing, relighting, material editing, and composition across reconstructions, enabling diverse downstream applications.</p>
+        </div>
+      </section>
+
+      <section class="paper-part">
+        <div class="section-head arrive">
+          <p class="kicker">Method</p>
+          <h2>Every interaction, stated as a test.</h2>
+          <p class="sub">PRIMA states every interaction in the photograph explicitly, as a relation between regions of the body surface and an object, and turns each relation into a check that must hold in 3D. The same set of relations guides the optimization, tells the editing agent what to repair, and decides when a scene is accepted.</p>
+        </div>
+        <figure class="arrive">
+          <div class="paper-figure is-sheet"><a href="./static/images/pipeline.jpg" target="_blank" rel="noopener"><img src="./static/images/pipeline.jpg" width="4860" height="2740" alt="One photograph followed through PRIMA: the input photograph, the interaction scene graph, the initial scene, the scene after the contact solver and the editing agent, and the delivered scene with its parts moved apart" loading="lazy"></a></div>
+          <figcaption class="figure-note">One photograph followed through PRIMA. The gaps and the length of the truck are measured in the initial and in the delivered scene of this run; the background of the scene is left out. Select the figure to open it at full size.</figcaption>
+        </figure>
+        <div class="steps">
+          <div class="step arrive">
+            <p class="num">2 · Interaction scene graph</p>
+            <h3>Understand</h3>
+            <p>A multi-modal agent reads the photograph and writes an interaction scene graph: the people, objects and surfaces in it, and for every interaction which body regions touch which object, and whether that contact is visible in the photograph or hidden.</p>
+          </div>
+          <div class="step arrive">
+            <p class="num">3 · Initial scene</p>
+            <h3>Initialize</h3>
+            <p>The room, every object and every person are reconstructed separately and assembled at metric scale: an empty room with depth and lighting, textured object meshes fitted to that depth, and a clothed, textured body registered to SMPL-X.</p>
+          </div>
+          <div class="step arrive">
+            <p class="num">4 · Contact solver + editing agent</p>
+            <h3>Refine</h3>
+            <p>A contact solver proposes bounded updates of the body. An editing agent revises people, objects and appearance where checks remain open. An independent reviewer accepts a scene only on contact measurements and on renders from new viewpoints, close-ups and cutaways.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="paper-part" id="results">
+        <div class="section-head arrive">
+          <p class="kicker">Comparison</p>
+          <h2>Contacts that hold, measured.</h2>
+        </div>
+        <div class="stats">
+          <div class="stat arrive">
+            <p class="value">0.44</p>
+            <p class="gain">22% above the strongest baseline</p>
+            <p class="what">Contact F1 on PROX</p>
+          </div>
+          <div class="stat arrive">
+            <p class="value">0.66</p>
+            <p class="gain">50% above the strongest baseline</p>
+            <p class="what">Contact F1 on HOI-M3</p>
+          </div>
+        </div>
+        <p class="sub arrive">Both parts of the method matter. On HOI-M3, starting from the same initial scene (contact F1 0.33), an agent without the interaction graph reaches 0.35, the contact solver alone 0.48, and the two together 0.66.</p>
+        <figure class="arrive" style="margin-top: 28px;">
+          <div class="paper-figure"><img src="./static/images/comparison.jpg" alt="Comparison with agentic and optimization-based reconstruction methods from a new viewpoint" loading="lazy"></div>
+          <figcaption class="figure-note">Reconstructions seen from a new viewpoint, with close-ups of hands and feet. General-purpose agents place simplified figures near the objects; optimization-based methods lift a partial surface from the photograph.</figcaption>
+        </figure>
+      </section>
+
+      <section class="paper-part" id="bibtex">
+        <div class="section-head arrive">
+          <p class="kicker">BibTeX</p>
+        </div>
+        <pre class="bibtex arrive"><code>@article{xue2026prima,
+  title   = {{PRIMA}: Plausible Human-Object-Scene Reconstruction with Interaction-Guided Multi-modal Agents},
+  author  = {Xue, Yuxuan and YM, Pradyumna and Kostyrko, Margaret and Yin, Shaofeng and Xu, Kai and Pons-Moll, Gerard and Feng, Haiwen},
+  journal = {arXiv preprint arXiv:2612.17240},
+  year    = {2026}
+}</code></pre>
+      </section>
+
+    </div>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>PRIMA</p>
+    <p>Film and television stills belong to their owners and are shown as inputs for research.</p>
+  </div>
+</footer>
+
+</body>
+</html>
